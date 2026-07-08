@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Street Fighter — Playable</title>
+    <script type="module" crossorigin src="./assets/index-DwUJJRTx.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CFSpQ30U.css">
+  </head>
+  <body>
+    <!-- Fit-to-viewport wrapper: the ad is authored at a fixed 640x960 and
+         scaled to whatever interstitial slot it lands in. -->
+    <div id="viewport">
+      <div id="stage" class="stage" aria-label="Street Fighter playable ad">
+        <!-- ================= TOP HUD ================= -->
+        <header class="hud hud--top">
+          <div class="fighter fighter--player">
+            <div class="fighter__name">PLAYER 1</div>
+            <div class="healthbar">
+              <div class="healthbar__fill" id="hp-player"></div>
+            </div>
+          </div>
+
+          <div class="hud__center">
+            <img class="hud__logo" src="assets/movie-logo.webp" alt="Street Fighter" />
+          </div>
+
+          <div class="fighter fighter--enemy">
+            <div class="fighter__name">PLAYER 2</div>
+            <div class="healthbar healthbar--enemy">
+              <div class="healthbar__fill" id="hp-enemy"></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- ================= VIDEO STAGE ================= -->
+        <main class="stage__screen">
+          <video
+            id="video"
+            class="stage__video"
+            playsinline
+            webkit-playsinline
+            muted
+            preload="auto"
+          ></video>
+
+          <!-- Cinematic top/bottom scrims so 16:9 footage blends into the
+               vertical frame instead of showing hard letterbox bars. -->
+          <div class="scrim scrim--top"></div>
+          <div class="scrim scrim--bottom"></div>
+
+          <!-- QTE prompt overlay: appears when the video pauses on a cue -->
+          <div class="qte" id="qte" hidden>
+            <!-- One compact control: the depleting ring wraps the puck, with
+                 directional chevrons beside it. The whole unit nudges in the
+                 swipe direction to demonstrate the gesture. -->
+            <div class="qte__control" id="qte-control">
+              <div class="qte__ring" id="qte-ring">
+                <svg viewBox="0 0 100 100" class="qte__ring-svg">
+                  <circle class="qte__ring-track" cx="50" cy="50" r="46" />
+                  <circle class="qte__ring-progress" id="qte-ring-progress" cx="50" cy="50" r="46" />
+                </svg>
+                <button class="qte__button" id="qte-button" type="button">
+                  <span class="qte__glyph" id="qte-glyph">A</span>
+                </button>
+              </div>
+              <!-- Directional arrow, shown OUTSIDE the ring for swipe cues. -->
+              <div class="qte__arrow" id="qte-arrow" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path d="M30 8 L14 24 L30 40" />
+                </svg>
+              </div>
+            </div>
+            <div class="qte__label" id="qte-label">DODGE!</div>
+            <div class="qte__hint" id="qte-hint">SWIPE TO DODGE</div>
+          </div>
+
+          <!-- Hit / result flash -->
+          <div class="flash" id="flash"></div>
+        </main>
+
+        <!-- ================= BOTTOM CONTROL / CTA ================= -->
+        <footer class="hud hud--bottom">
+          <div class="combo" id="combo" hidden>
+            <span class="combo__num" id="combo-num">0</span>
+            <span class="combo__label">HIT COMBO</span>
+          </div>
+          <a class="cta" id="cta" href="#" target="_blank" rel="noopener" hidden>
+            <span class="cta__text">SEE IT IN THEATERS</span>
+          </a>
+        </footer>
+
+        <!-- K.O. splash that slams onto the last frame before the end card. -->
+        <div class="ko-splash" id="ko-splash" hidden>
+          <div class="ko-splash__text">K.O.</div>
+        </div>
+
+        <!-- ================= INTRO / OUTRO SCREENS ================= -->
+        <div class="screen screen--intro" id="screen-intro">
+          <img class="screen__logo-img" src="assets/movie-logo.webp" alt="Street Fighter" />
+          <div class="screen__sub">TAP TO START</div>
+          <button class="screen__start" id="btn-start" type="button">FIGHT NOW</button>
+        </div>
+
+        <div class="screen screen--outro" id="screen-outro" hidden>
+          <div class="screen__result" id="outro-title">K.O.</div>
+
+          <!-- End-card trailer thumbnail (plays the full trailer, tap to open). -->
+          <a class="endcard" id="endcard" href="#" target="_blank" rel="noopener">
+            <video
+              id="trailer-video"
+              class="endcard__video"
+              playsinline
+              webkit-playsinline
+              muted
+              loop
+              preload="none"
+            ></video>
+            <span class="endcard__badge">▶ FULL TRAILER</span>
+          </a>
+
+          <div class="screen__actions">
+            <a class="cta cta--tickets" id="btn-tickets" href="#" target="_blank" rel="noopener">
+              BOOK TICKETS
+            </a>
+            <button class="screen__retry screen__retry--ghost" id="btn-retry" type="button">
+              ↻ TRY AGAIN
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

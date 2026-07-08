@@ -1,0 +1,679 @@
+/* ============================================================
+   STREET FIGHTER PLAYABLE — 640x960 interstitial
+   ============================================================ */
+
+:root {
+  --sf-yellow: #ffcc00;
+  --sf-orange: #ff7a00;
+  --sf-red: #e01f1f;
+  --sf-blue: #1b6ec2;
+  --sf-ink: #0a0a12;
+  --sf-steel: #1b1f2a;
+  --hp-good: #34d24a;
+  --hp-warn: #ffcc00;
+  --frame: 960px;
+  --frame-h: 640px;
+  --font-impact: "Arial Black", "Impact", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, #21131f, #000 70%);
+}
+
+/* Fixed authoring canvas, scaled by fit.ts.
+   Landscape 960x640: the video is full-bleed and the HUD/controls are
+   overlaid on top (classic fighting-game layout), not reserved bars. */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--frame);
+  height: var(--frame-h);
+  transform-origin: center center;
+  background: var(--sf-ink);
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+}
+
+/* ============================================================
+   TOP HUD — health bars + round timer (Street Fighter staple)
+   ============================================================ */
+.hud--top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 20px;
+  padding: 18px 26px 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.fighter__name {
+  font-family: var(--font-impact);
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #000;
+  margin-bottom: 4px;
+}
+.fighter--enemy {
+  text-align: right;
+}
+
+.healthbar {
+  height: 20px;
+  background: #3a0d0d;
+  border: 2px solid #000;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+  transform: skewX(-12deg);
+}
+.healthbar__fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(180deg, #7dffa0, var(--hp-good) 60%, #1c9c30);
+  transition: width 0.35s ease;
+}
+/* Enemy bar drains from the left to mirror the player's. */
+.healthbar--enemy .healthbar__fill {
+  margin-left: auto;
+  background: linear-gradient(180deg, #ffd27d, var(--sf-orange) 60%, #c23b00);
+}
+
+.hud__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.hud__logo {
+  width: 150px;
+  max-width: 30vw;
+  height: auto;
+  margin-top: 2px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+}
+.round-timer {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #2a2f3d, #10121a);
+  border: 3px solid var(--sf-yellow);
+  box-shadow: 0 0 14px rgba(255, 204, 0, 0.5);
+  font-family: var(--font-impact);
+  font-size: 28px;
+  color: var(--sf-yellow);
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* ============================================================
+   VIDEO STAGE + aspect-ratio handling
+   ============================================================
+   The trailer is 16:9 but our frame is tall. Three modes,
+   switchable via [data-fit] on the stage:
+
+   - cover : fill the screen zone, crop the sides. Best when the
+             action stays centered. (default)
+   - band  : letterbox the 16:9 clip into a central band and use
+             the exposed top/bottom for SF art / scrims.
+   - contain : show the whole 16:9 frame, themed bars top & bottom.
+   ============================================================ */
+.stage__screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #000;
+}
+
+/* The source clip is 960x640 but has ~62px black bars baked top & bottom
+   (content is a 960x517 / 1.85:1 cinematic crop). --zoom scales the video up
+   just enough to push those baked bars off-frame so it reads full-bleed.
+   Set --zoom to 1 (or use data-fit="contain") to keep the cinematic bars. */
+.stage {
+  --zoom: 1.24; /* 640 / 517 — crops the baked letterbox */
+}
+.stage__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(var(--zoom));
+  transform-origin: center center;
+}
+.stage[data-fit="contain"] {
+  --zoom: 1;
+}
+.stage[data-fit="contain"] .stage__video {
+  object-fit: contain;
+}
+.stage[data-fit="band"] {
+  --zoom: 1;
+}
+.stage[data-fit="band"] .stage__video {
+  height: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  object-fit: fill;
+}
+
+/* Cinematic scrims: soft gradients that hide any letterbox seam and
+   host a subtle vignette so the footage feels embedded, not pasted. */
+.scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 90px;
+  pointer-events: none;
+  z-index: 10;
+}
+.scrim--top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 18, 0.9), transparent);
+}
+.scrim--bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(10, 10, 18, 0.95), transparent);
+}
+
+/* ============================================================
+   QTE PROMPT — timing ring + God-of-War style action button
+   ============================================================ */
+.qte {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  gap: 30px; /* clearance so up/down arrows don't crowd the label */
+  justify-items: center;
+}
+.qte[hidden] {
+  display: none;
+}
+
+.qte__ring {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+.qte__ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible; /* let the ring glow bleed past the square SVG viewport */
+}
+.qte__ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 5;
+}
+.qte__ring-progress {
+  fill: none;
+  stroke: var(--sf-yellow);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(255, 204, 0, 0.8));
+}
+
+.qte__button {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: radial-gradient(circle at 50% 35%, var(--sf-red), #8a0f0f);
+  color: #fff;
+  font-family: var(--font-impact);
+  font-size: 46px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #4d0808, 0 0 24px rgba(224, 31, 31, 0.6);
+  animation: qte-pulse 0.9s ease-in-out infinite;
+}
+@keyframes qte-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.qte__button--bump {
+  animation: qte-bump 0.12s ease;
+}
+@keyframes qte-bump {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.86); }
+  100% { transform: scale(1); }
+}
+
+.qte__label {
+  font-family: var(--font-impact);
+  font-size: 40px;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 var(--sf-red), 5px 5px 0 #000;
+  transform: skewX(-8deg);
+}
+
+/* (Swipe arrows use directional glyph characters set per cue — no rotation.) */
+
+/* --- Control: timer ring + center puck, with a directional arrow OUTSIDE --- */
+.qte__control {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+}
+
+/* Swipe-mode centre = a clean frosted touch puck (no glyph inside). */
+.qte[data-mode="swipe"] .qte__button {
+  inset: 36px;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05));
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
+  animation: none;
+}
+.qte[data-mode="swipe"] .qte__glyph { display: none; }
+
+/* Directional arrow — sits OUTSIDE the ring on the swipe-direction side.
+   The <div> handles position + rotation (static); the inner <svg> pulses so
+   the animation never fights the rotation. Authored pointing LEFT. */
+.qte__arrow { display: none; }
+.qte[data-mode="button"] .qte__arrow { display: none; }
+.qte[data-mode="swipe"] .qte__arrow {
+  display: block;
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 60px;
+  height: 60px;
+  margin-right: 12px;
+  transform: translateY(-50%);
+}
+.qte__arrow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible; /* let the arrow glow bleed past the SVG viewport */
+  animation: arrow-pulse 0.85s ease-in-out infinite;
+}
+.qte__arrow path {
+  fill: none;
+  stroke: var(--sf-yellow);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 7px rgba(255, 204, 0, 0.9));
+}
+@keyframes arrow-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Per-direction placement + rotation (chevron authored pointing left). */
+.qte[data-input="swipe-right"] .qte__arrow {
+  right: auto;
+  left: 100%;
+  margin-right: 0;
+  margin-left: 12px;
+  transform: translateY(-50%) rotate(180deg);
+}
+.qte[data-input="swipe-up"] .qte__arrow {
+  top: auto;
+  right: 50%;
+  bottom: 100%;
+  margin: 0 0 12px 0;
+  transform: translateX(50%) rotate(90deg);
+}
+.qte[data-input="swipe-down"] .qte__arrow {
+  top: 100%;
+  right: 50%;
+  margin: 12px 0 0 0;
+  transform: translateX(50%) rotate(-90deg);
+}
+
+/* Frozen-frame slow push-in while a QTE is active (grade is handled by the
+   slow-mo filter below so the two don't fight over `filter`). */
+.stage__video--frozen {
+  transform: scale(calc(var(--zoom) * 1.05));
+  transition: transform 4s ease;
+}
+.stage[data-fit="band"] .stage__video--frozen {
+  transform: translateY(-50%) scale(1.05);
+}
+
+/* ---- Bullet-time / slow-motion grade ---- */
+.stage {
+  --slow: 0;
+}
+.stage--slowmo .stage__video {
+  filter: saturate(calc(1 - var(--slow) * 0.45)) brightness(calc(1 - var(--slow) * 0.16))
+    contrast(calc(1 + var(--slow) * 0.1));
+}
+/* Vignette that closes in as the moment slows (kept light so rapid beats
+   don't feel muddy). */
+.stage__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  box-shadow: inset 0 0 70px 10px rgba(0, 0, 0, 0.7);
+  opacity: var(--slow, 0);
+  transition: opacity 0.08s linear;
+}
+
+/* Impact camera shake on a successful hit. */
+.stage__screen.shake {
+  animation: cam-shake 0.32s ease;
+}
+@keyframes cam-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 5px); }
+  30% { transform: translate(6px, -6px); }
+  45% { transform: translate(-5px, -4px); }
+  60% { transform: translate(5px, 4px); }
+  78% { transform: translate(-3px, 2px); }
+}
+
+.qte__hint {
+  font-family: var(--font-impact);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #fff;
+  opacity: 0.85;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ============================================================
+   BOTTOM CONTROLS / CTA
+   ============================================================ */
+.hud--bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 14px 18px 22px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent);
+}
+
+.combo {
+  font-family: var(--font-impact);
+  color: var(--sf-yellow);
+  text-align: center;
+  line-height: 1;
+}
+.combo[hidden] { display: none; }
+.combo__num {
+  font-size: 68px;
+  text-shadow: 3px 3px 0 var(--sf-red), 5px 5px 0 #000;
+}
+.combo__label {
+  display: block;
+  font-size: 19px;
+  color: #fff;
+  letter-spacing: 4px;
+}
+.combo--pop { animation: pop 0.3s ease; }
+@keyframes pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.cta {
+  text-decoration: none;
+}
+.cta[hidden] { display: none; }
+
+/* ============================================================
+   K.O. SPLASH (slams onto the last frame)
+   ============================================================ */
+.ko-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.75));
+}
+.ko-splash[hidden] { display: none; }
+.ko-splash__text {
+  font-family: var(--font-impact);
+  font-size: 150px;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 5px 5px 0 var(--sf-red), 10px 10px 0 #000, 0 0 40px rgba(224, 31, 31, 0.7);
+  transform: skewX(-8deg);
+}
+.ko-splash--go .ko-splash__text {
+  animation: ko-slam 0.6s cubic-bezier(0.2, 1.4, 0.3, 1) both, ko-throb 0.9s 0.6s ease-in-out infinite;
+}
+.ko-splash--go {
+  animation: ko-fade 0.25s ease both;
+}
+@keyframes ko-slam {
+  0% { transform: skewX(-8deg) scale(3.2); opacity: 0; filter: blur(8px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { transform: skewX(-8deg) scale(1); opacity: 1; }
+}
+@keyframes ko-throb {
+  0%, 100% { transform: skewX(-8deg) scale(1); }
+  50% { transform: skewX(-8deg) scale(1.06); }
+}
+@keyframes ko-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ============================================================
+   INTRO / OUTRO SCREENS
+   ============================================================ */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 40%, rgba(40, 12, 12, 0.7), rgba(0, 0, 0, 0.95));
+  backdrop-filter: blur(2px);
+}
+.screen[hidden] { display: none; }
+
+.screen__logo {
+  font-family: var(--font-impact);
+  font-size: 64px;
+  line-height: 0.9;
+  color: var(--sf-yellow);
+  letter-spacing: 2px;
+  text-shadow: 4px 4px 0 var(--sf-red), 7px 7px 0 #000;
+  transform: skewX(-8deg);
+}
+/* Official movie logo art — the hero of the intro. */
+.screen__logo-img {
+  width: 88%;
+  max-width: 660px;
+  height: auto;
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.75));
+}
+.screen__sub {
+  font-family: var(--font-impact);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  opacity: 0.95;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* --- Animated intro: logo slams in then floats; subtitle + button rise --- */
+.screen--intro .screen__logo-img {
+  animation: logo-slam 0.7s cubic-bezier(0.2, 1.3, 0.3, 1) both,
+    logo-float 3.6s 0.7s ease-in-out infinite;
+}
+.screen--intro .screen__sub {
+  animation: ui-rise 0.5s 0.55s both;
+}
+.screen--intro .screen__start {
+  animation: cta-glow 1.4s ease-in-out infinite, ui-rise 0.5s 0.75s both;
+}
+@keyframes logo-slam {
+  0% { transform: scale(1.5) rotate(-4deg); opacity: 0; filter: blur(6px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+/* Gentle continuous float once the logo has landed. */
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-16px) scale(1.015); }
+}
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.screen__result {
+  font-family: var(--font-impact);
+  font-size: 90px;
+  color: #fff;
+  text-shadow: 4px 4px 0 var(--sf-red), 8px 8px 0 #000;
+}
+
+.screen__start,
+.screen__retry,
+.screen__cta,
+.cta {
+  font-family: var(--font-impact);
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: #1a1000;
+  background: linear-gradient(180deg, var(--sf-yellow), var(--sf-orange));
+  border: 3px solid #fff;
+  border-radius: 8px;
+  padding: 16px 40px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 6px 0 #7a3b00, 0 0 24px rgba(255, 122, 0, 0.5);
+  animation: cta-glow 1.4s ease-in-out infinite;
+}
+@keyframes cta-glow {
+  0%, 100% { box-shadow: 0 6px 0 #7a3b00, 0 0 20px rgba(255, 122, 0, 0.4); }
+  50% { box-shadow: 0 6px 0 #7a3b00, 0 0 34px rgba(255, 200, 0, 0.8); }
+}
+
+.screen__actions {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.screen__cta {
+  font-size: 18px;
+  padding: 12px 28px;
+}
+
+/* ---- End card ---- */
+.screen--outro .screen__result {
+  font-size: 66px;
+  margin-bottom: 4px;
+}
+.endcard {
+  position: relative;
+  display: block;
+  width: 620px;
+  max-width: 90%;
+  aspect-ratio: 16 / 9;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+  background: #000;
+}
+.endcard__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.endcard__badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-family: var(--font-impact);
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+/* Primary tickets CTA reuses .cta base look. */
+.cta--tickets {
+  font-size: 24px;
+  padding: 15px 46px;
+}
+/* Secondary retry — quieter than the primary CTA. */
+.screen__retry--ghost {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  animation: none;
+  font-size: 18px;
+  padding: 10px 30px;
+}
+
+/* ============================================================
+   HIT FLASH
+   ============================================================ */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+}
+.flash--on {
+  animation: flash 0.3s ease;
+}
+.flash[data-kind="success"] { background: radial-gradient(circle, rgba(255, 204, 0, 0.5), transparent 60%); }
+.flash[data-kind="fail"] { background: radial-gradient(circle, rgba(224, 31, 31, 0.55), transparent 60%); }
+.flash[data-kind="hit"] { background: radial-gradient(circle, rgba(255, 255, 255, 0.65), transparent 55%); }
+@keyframes flash {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}

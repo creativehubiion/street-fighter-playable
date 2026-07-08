@@ -1,0 +1,5 @@
+node_modules
+dist
+interactive video scene.mp4
+*.log
+.DS_Store

@@ -1,0 +1,179 @@
+:root {
+  --bg: #0d0f16;
+  --panel: #161a24;
+  --line: #2a3040;
+  --yellow: #ffcc00;
+  --orange: #ff7a00;
+  --red: #e01f1f;
+  --text: #e7eaf0;
+  --muted: #8b93a7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.author {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 20px 60px;
+}
+.author__bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.author__bar h1 {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+.author__meta { display: flex; gap: 14px; align-items: baseline; }
+.tc {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--yellow);
+}
+.muted { color: var(--muted); font-size: 13px; font-family: ui-monospace, monospace; }
+
+.stagewrap {
+  position: relative;
+  margin: 18px auto 8px;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 960 / 640;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.v { width: 100%; height: 100%; object-fit: contain; display: block; }
+.onmarker {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.scrub { position: relative; max-width: 960px; margin: 8px auto 0; }
+.seek {
+  width: 100%;
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+.ticks { position: relative; height: 22px; margin-top: 2px; }
+.tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  background: var(--yellow);
+  color: #1a1200;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 18px;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.tick::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 14px;
+  background: var(--yellow);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 960px;
+  margin: 18px auto 0;
+}
+.transport button, .markers button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.transport button:hover, .markers button:hover { border-color: var(--orange); }
+.transport .mark {
+  background: linear-gradient(180deg, var(--yellow), var(--orange));
+  color: #1a1200;
+  border: none;
+  font-weight: 800;
+}
+#playbtn { min-width: 96px; }
+.sep { flex: 1; }
+.speed { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.speed select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.markers { max-width: 960px; margin: 28px auto 0; }
+.markers__head { display: flex; justify-content: space-between; align-items: center; }
+.markers__head h2 { font-size: 16px; margin: 0; }
+.markers__actions { display: flex; gap: 8px; }
+.ghost { background: transparent !important; }
+.danger { color: #ff6b6b; }
+.mlist { list-style: none; padding: 0; margin: 14px 0 0; }
+.mlist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: var(--panel);
+}
+.badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--yellow), var(--orange));
+  color: #1a1200;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+.mtc {
+  font-family: ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--yellow);
+}
+.row-actions { margin-left: auto; display: flex; gap: 6px; }
+.row-actions button { padding: 6px 10px; font-size: 13px; }
+.hint { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 16px; }
+.hint b { color: var(--text); }

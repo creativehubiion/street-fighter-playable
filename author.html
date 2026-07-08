@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playable Authoring — Marker Timeline</title>
+    <link rel="stylesheet" href="/src/author.css" />
+  </head>
+  <body>
+    <div class="author">
+      <header class="author__bar">
+        <h1>Marker Timeline</h1>
+        <div class="author__meta">
+          <span id="tc" class="tc">00:00:00:00</span>
+          <span id="frame" class="muted">frame 0</span>
+          <span id="secs" class="muted">0.000s</span>
+        </div>
+      </header>
+
+      <div class="stagewrap">
+        <video id="v" class="v" src="/assets/fight-scene.mp4" preload="auto" playsinline muted></video>
+        <!-- marker tick flag shown when parked exactly on a marker -->
+        <div id="onmarker" class="onmarker" hidden></div>
+      </div>
+
+      <!-- Scrubber with marker ticks -->
+      <div class="scrub">
+        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" />
+        <div id="ticks" class="ticks"></div>
+      </div>
+
+      <!-- Transport -->
+      <div class="transport">
+        <button data-act="back1s" title="-1s (Shift+←)">⏪ 1s</button>
+        <button data-act="prev" title="prev frame (←)">◀ frame</button>
+        <button data-act="play" id="playbtn" title="play/pause (Space)">▶ Play</button>
+        <button data-act="next" title="next frame (→)">frame ▶</button>
+        <button data-act="fwd1s" title="+1s (Shift+→)">1s ⏩</button>
+        <span class="sep"></span>
+        <button data-act="mark" class="mark" title="add marker (M)">＋ Add Marker</button>
+        <label class="speed">
+          Speed
+          <select id="speed">
+            <option value="1">1x</option>
+            <option value="0.5">0.5x</option>
+            <option value="0.25">0.25x</option>
+            <option value="0.1">0.1x</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Marker list -->
+      <section class="markers">
+        <div class="markers__head">
+          <h2>Anchors</h2>
+          <div class="markers__actions">
+            <button data-act="copy" class="ghost">Copy JSON</button>
+            <button data-act="clear" class="ghost danger">Clear all</button>
+          </div>
+        </div>
+        <ol id="mlist" class="mlist"></ol>
+        <p class="hint">
+          Scrub to a moment, hit <b>Add Marker</b> (or <b>M</b>). Each anchor is
+          numbered. When you're done, <b>Copy JSON</b> and paste it back to me —
+          I'll wire what happens at each one. Keys: <b>Space</b> play/pause,
+          <b>←/→</b> step one frame, <b>Shift+←/→</b> jump one second.
+        </p>
+      </section>
+    </div>
+
+    <script type="module" src="/src/author.ts"></script>
+  </body>
+</html>

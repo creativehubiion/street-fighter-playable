@@ -7,8 +7,8 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <title>Street Fighter — Playable</title>
-    <script type="module" crossorigin src="./assets/index-D5ZJjlP8.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CFSpQ30U.css">
+    <script type="module" crossorigin src="./assets/index-B7cpfTMN.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BMfteCpE.css">
   </head>
   <body>
     <!-- Fit-to-viewport wrapper: the ad is authored at a fixed 640x960 and
@@ -76,6 +76,12 @@
             </div>
             <div class="qte__label" id="qte-label">DODGE!</div>
             <div class="qte__hint" id="qte-hint">SWIPE TO DODGE</div>
+          </div>
+
+          <!-- Lead-in countdown (non-blocking) so the opening isn't confusing -->
+          <div class="leadin" id="leadin" hidden>
+            <span class="leadin__label">FIGHT STARTS IN</span>
+            <span class="leadin__num" id="leadin-num">4</span>
           </div>
 
           <!-- Hit / result flash -->
